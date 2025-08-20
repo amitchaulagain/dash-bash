@@ -1,0 +1,142 @@
+<!-- Configuration Form -->
+<div class="card bg-base-100 shadow-lg mb-6">
+  <div class="card-body">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="card-title text-primary">⚙️ Configuration</h2>
+      <div class="flex gap-2">
+        <!-- <button class="btn btn-sm btn-outline" @click="validateConfig()">✅ Validate</button> -->
+        <button
+          class="btn btn-sm btn-ghost"
+          @click="toggleAdvanced = !toggleAdvanced"
+        >
+          <span x-text="toggleAdvanced ? '🔧 Basic' : '🔧 Advanced'"></span>
+        </button>
+      </div>
+    </div>
+
+    <form @submit.prevent="updateConfig()">
+      <!-- Bot Status -->
+      {% include 'components/job_preference.html' %}
+
+      <!-- 🎯 Employers Questions and Answers -->
+      <div class="collapse collapse-arrow bg-base-200 mb-4">
+        <input type="checkbox" class="peer" />
+        <div class="collapse-title text-lg font-medium">
+          Which of the following statements best describes your right to work in
+          Australia?
+        </div>
+        <div class="collapse-content">
+          <select
+            class="select select-bordered w-full"
+            name="right_to_work_in_aus"
+          >
+            <option value="citizen">I'm an Australian citizen</option>
+            <option value="permanent_resident">
+              I'm a permanent resident and/or NZ citizen
+            </option>
+            <option value="partner_visa">
+              I have a family/partner visa with no restrictions
+            </option>
+            <option value="graduate_visa">
+              I have a graduate temporary work visa
+            </option>
+            <option value="holiday_visa">
+              I have a holiday temporary work visa
+            </option>
+            <option value="regional_visa">
+              I have a temporary visa with restrictions on work location (e.g.
+              skilled regional visa 491)
+            </option>
+            <option value="protection_visa">
+              I have a temporary protection or safe haven enterprise work visa
+            </option>
+            <option value="doctoral_visa">
+              I have a temporary visa with no restrictions (e.g. doctoral
+              student)
+            </option>
+            <option value="hour_restricted_visa">
+              I have a temporary visa with restrictions on work hours (e.g.
+              student visa, retirement visa)
+            </option>
+            <option value="industry_restricted_visa">
+              I have a temporary visa with restrictions on industry (e.g.
+              temporary activity visa 408)
+            </option>
+            <option value="sponsorship_required">
+              I require sponsorship to work for a new employer (e.g. 482, 457)
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bot Status -->
+      {% include 'components/application.html' %}
+
+      <!-- resume -->
+
+      <!-- Agreement -->
+      <div class="alert alert-warning mb-4">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="stroke-current shrink-0 h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"
+          />
+        </svg>
+        <div>
+          <h3 class="font-bold">Legal Disclaimer</h3>
+          <div class="text-xs">
+            Using this bot may violate Seek's Terms of Service. You assume all
+            responsibility.
+          </div>
+        </div>
+
+        <div
+          x-data="{ agreementAccepted: config.user.agreement_accepted }"
+          class="form-control"
+        >
+          <input
+            type="checkbox"
+            class="hidden"
+            x-model="config.user.agreement_accepted"
+            x-model="agreementAccepted"
+            required
+          />
+
+          <button
+            type="button"
+            @click="agreementAccepted = !agreementAccepted; config.user.agreement_accepted = agreementAccepted"
+            class="btn flex-1 transition duration-200"
+            :class="agreementAccepted 
+                      ? 'btn-success font-bold' 
+                      : 'btn-soft hover:text-success'"
+          >
+            I understand and accept
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="flex gap-4">
+        <button
+          type="submit"
+          class="btn btn-primary flex-1"
+          :class="{ 'loading': savingConfig }"
+          :disabled="!config.user.agreement_accepted"
+        >
+          <span x-show="!savingConfig">💾 Save Configuration</span>
+          <span x-show="savingConfig">Saving...</span>
+        </button>
+        <button type="button" class="btn btn-ghost" @click="resetForm()">
+          🔄 Reset Form
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,190 @@
+<!-- Application Settings -->
+<div class="collapse collapse-open bg-base-200 mb-4">
+  <div class="collapse-title text-lg font-medium">🤖 Application Settings</div>
+  <div class="collapse-content">
+    <div class="flex justify-around items-center">
+      <div class="form-control">
+        <label class="flex items-center gap-4 cursor-pointer">
+          <h2 class="text-lg font-medium">Rewrite resume for each Job?</h2>
+          <input
+            type="checkbox"
+            class="checkbox checkbox-primary"
+            x-model="config.application_settings.auto_apply"
+          />
+        </label>
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Resume Upload</span>
+          <span class="label-text-alt">PDF format recommended</span>
+        </label>
+        <div class="flex flex-col gap-2">
+          <input
+            type="file"
+            class="file-input file-input-bordered"
+            accept=".pdf,.doc,.docx"
+            @change="handleResumeUpload($event)"
+            id="resume-upload"
+          />
+          <div
+            x-show="config.application_settings.resume_filename"
+            class="text-sm text-success flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+            <span
+              x-text="'Uploaded: ' + config.application_settings.resume_filename"
+            ></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters & Quality Control -->
+<div class="collapse collapse-open bg-base-200 mb-4">
+  <div class="collapse-title text-lg font-medium">🎯 Quality Filters</div>
+  <div class="collapse-content">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Excluded Companies (comma separated)</span>
+        </label>
+        <input
+          type="text"
+          class="input input-bordered"
+          x-model="excludedCompaniesText"
+          placeholder="wipro, infosys, tcs"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Excluded Keywords</span>
+        </label>
+        <input
+          type="text"
+          class="input input-bordered"
+          x-model="excludedKeywordsText"
+          placeholder="junior, intern, php"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Matching -->
+<div class="collapse bg-base-200 mb-4" x-show="toggleAdvanced">
+  <input type="checkbox" class="collapse-toggle" />
+  <div class="collapse-title text-lg font-medium">
+    � Smarte Matching Weights
+  </div>
+  <div class="collapse-content">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Skill Weight</span>
+          <span class="label-text-alt">0.0 - 1.0</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.smart_matching.skill_weight"
+          min="0"
+          max="1"
+          step="0.1"
+          placeholder="0.4"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Location Weight</span>
+          <span class="label-text-alt">0.0 - 1.0</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.smart_matching.location_weight"
+          min="0"
+          max="1"
+          step="0.1"
+          placeholder="0.2"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Salary Weight</span>
+          <span class="label-text-alt">0.0 - 1.0</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.smart_matching.salary_weight"
+          min="0"
+          max="1"
+          step="0.1"
+          placeholder="0.3"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Company Weight</span>
+          <span class="label-text-alt">0.0 - 1.0</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.smart_matching.company_weight"
+          min="0"
+          max="1"
+          step="0.1"
+          placeholder="0.1"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DeepSeek API -->
+<div class="collapse bg-base-200 mb-4" x-show="toggleAdvanced">
+  <input type="checkbox" class="collapse-toggle" />
+  <div class="collapse-title text-lg font-medium">
+    🤖 DeepSeek AI Integration
+  </div>
+  <div class="collapse-content">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="form-control">
+        <label class="label cursor-pointer">
+          <span class="label-text">Enable DeepSeek</span>
+          <input
+            type="checkbox"
+            class="checkbox checkbox-primary"
+            x-model="config.deepseek_api.enabled"
+          />
+        </label>
+      </div>
+
+      <div class="form-control" x-show="config.deepseek_api.enabled">
+        <label class="label">
+          <span class="label-text">API Key</span>
+        </label>
+        <input
+          type="password"
+          class="input input-bordered"
+          x-model="config.deepseek_api.api_key"
+          placeholder="sk-..."
+        />
+      </div>
+    </div>
+  </div>
+</div>

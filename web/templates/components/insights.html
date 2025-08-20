@@ -1,0 +1,715 @@
+<div class="container mx-auto max-w-7xl bg-base-200" x-data="jobTracker()">
+    <!-- Main Card -->
+    <div class="card bg-base-100 shadow-xl">        
+        <div class="card-body">
+
+            <!-- Tab Navigation -->
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="card-title text-primary">🔍 Job Tracker</h1>
+
+                <div class="tabs tabs-boxed bg-base-200 p-1">
+                    <button class="tab tab-lg px-6" 
+                            :class="{ 'tab-active': activeTab === 'jobs' }"
+                            @click="activeTab = 'jobs'">
+                        <span class="mr-2">🔍</span>
+                        Jobs 
+                        <span class="badge badge-sm ml-2" x-text="jobs.length"></span>
+                    </button>
+                    <button class="tab tab-lg px-6" 
+                            :class="{ 'tab-active': activeTab === 'applied' }"
+                            @click="activeTab = 'applied'">
+                        <span class="mr-2">✅</span>
+                        Applied 
+                        <span class="badge badge-sm ml-2" x-text="applied.length"></span>
+                    </button>
+                    <button class="tab tab-lg px-6" 
+                            :class="{ 'tab-active': activeTab === 'logs' }"
+                            @click="activeTab = 'logs'">
+                        <span class="mr-2">📋</span>
+                        Logs 
+                        <span class="badge badge-sm ml-2" x-text="logs.length"></span>
+                    </button>
+                    <button class="tab tab-lg px-6" 
+                            :class="{ 'tab-active': activeTab === 'analytics' }"
+                            @click="activeTab = 'analytics'">
+                        <span class="mr-2">📊</span>
+                        Analytics
+                    </button>
+                </div>
+                
+                <!-- Settings Dropdown -->
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zM12 13a1 1 0 110-2 1 1 0 010 2zM12 20a1 1 0 110-2 1 1 0 010 2z"></path>
+                        </svg>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content menu bg-base-200 rounded-box w-52 p-2 shadow-lg">
+                        <li><a @click="exportData(activeTab)" class="flex items-center gap-3">
+                            <span>📤</span> Export Data
+                        </a></li>
+                        <li><a @click="clearData(activeTab)" class="flex items-center gap-3 text-error">
+                            <span>🗑️</span> Clear Tab
+                        </a></li>
+                        <li><a @click="refreshData()" class="flex items-center gap-3">
+                            <span>🔄</span> Refresh All
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Jobs Tab -->
+            <div x-show="activeTab === 'jobs'" class="space-y-8">
+                <!-- Filter Bar -->
+                <div class="flex flex-col lg:flex-row gap-4 p-6 bg-base-200 rounded-lg">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium mb-2">Search Jobs</label>
+                        <input type="text" 
+                               placeholder="Search by title, company, or keywords..." 
+                               class="input input-bordered w-full"
+                               x-model="jobsSearch" />
+                    </div>
+                    <div class="w-full lg:w-48">
+                        <label class="block text-sm font-medium mb-2">Filter</label>
+                        <select class="select select-bordered w-full" x-model="jobsFilter">
+                            <option value="all">All Jobs</option>
+                            <option value="today">Posted Today</option>
+                            <option value="week">This Week</option>
+                            <option value="high_salary">High Salary</option>
+                            <option value="remote">Remote Only</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Total Found</div>
+                        <div class="stat-value text-2xl text-primary" x-text="jobs.length"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Today</div>
+                        <div class="stat-value text-2xl text-success" x-text="jobsToday"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Avg Salary</div>
+                        <div class="stat-value text-xl text-info" x-text="avgSalary"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Remote</div>
+                        <div class="stat-value text-2xl text-warning" x-text="remoteJobs"></div>
+                    </div>
+                </div>
+
+                <!-- Jobs Table -->
+                <div class=" bg-base-200 rounded-lg" style="height:800px !important; overflow-y: hidden;">
+                    <table class="table table-lg">
+                        <thead class="bg-base-300 sticky">
+                            <tr>
+                                <th class="w-12">
+                                    <input type="checkbox" class="checkbox" @change="selectAllJobs($event)" />
+                                </th>
+                                <th class="min-w-80">Job Details</th>
+                                <th class="min-w-32">Location</th>
+                                <th class="min-w-32">Salary</th>
+                                <th class="min-w-32">Posted</th>
+                                <th class="w-20">Match</th>
+                                <th class="w-20">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="job in filteredJobs.slice(0, 50)" :key="job.id">
+                                <tr class="hover:bg-base-300/50" :class="{ 'bg-success/10 border-l-4 border-success': job.applied }">
+                                    <td>
+                                        <input type="checkbox" class="checkbox checkbox-sm" x-model="job.selected" />
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-semibold text-lg mb-1" x-text="job.title"></div>
+                                        <div class="text-base-content/70 mb-2" x-text="job.company"></div>
+                                        <div class="flex gap-2">
+                                            <div class="badge badge-success badge-sm" x-show="job.remote">Remote</div>
+                                            <div class="badge badge-error badge-sm" x-show="job.urgent">Urgent</div>
+                                            <div class="badge badge-info badge-sm" x-show="job.featured">Featured</div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-medium" x-text="job.location"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-semibold text-success" x-text="job.salary || 'Not specified'"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-medium" x-text="job.posted_date"></div>
+                                        <div class="text-sm text-base-content/60" x-text="job.posted_relative"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="radial-progress text-sm font-bold" 
+                                             :style="`--value:${job.match_score || 0}; --size:3rem;`"
+                                             :class="job.match_score > 80 ? 'text-success' : job.match_score > 60 ? 'text-warning' : 'text-error'"
+                                             x-text="`${job.match_score || 0}%`">
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="dropdown dropdown-end">
+                                            <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-circle">
+                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path>
+                                                </svg>
+                                            </div>
+                                            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box w-40 p-2 shadow-lg z-10">
+                                                <li><a @click="viewJob(job)" class="flex items-center gap-2">
+                                                    <span>👁️</span> View Details
+                                                </a></li>
+                                                <li><a @click="applyToJob(job)" class="flex items-center gap-2" :class="{ 'text-success': job.applied }">
+                                                    <span>✉️</span> <span x-text="job.applied ? 'Applied' : 'Apply'"></span>
+                                                </a></li>
+                                                <li><a @click="blacklistJob(job)" class="flex items-center gap-2 text-error">
+                                                    <span>❌</span> Blacklist
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Load More -->
+                    <div class="text-center p-6" x-show="filteredJobs.length > 50">
+                        <button class="btn btn-outline" @click="loadMoreJobs()">
+                            Load More Jobs (<span x-text="filteredJobs.length - 50"></span> remaining)
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Bulk Actions -->
+                <div class="flex gap-4 p-6 bg-base-200 rounded-lg" x-show="selectedJobs.length > 0">
+                    <button class="btn btn-success" @click="bulkApply()">
+                        <span>✉️</span>
+                        Apply to <span x-text="selectedJobs.length"></span> Jobs
+                    </button>
+                    <button class="btn btn-error btn-outline" @click="bulkBlacklist()">
+                        <span>❌</span>
+                        Blacklist Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- Applied Tab -->
+            <div x-show="activeTab === 'applied'" class="space-y-8" style="height:1100px !important; overflow-y: hidden;">
+                <!-- Filter Bar -->
+                <div class="flex justify-between items-center p-6 bg-base-200 rounded-lg">
+                    <h3 class="text-xl font-semibold">Application History</h3>
+                    <select class="select select-bordered" x-model="appliedFilter">
+                        <option value="all">All Applications</option>
+                        <option value="pending">Pending Response</option>
+                        <option value="replied">Company Replied</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="interview">Interview Scheduled</option>
+                    </select>
+                </div>
+                
+                <!-- Applied Stats -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Total Applied</div>
+                        <div class="stat-value text-2xl text-primary" x-text="applied.length"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Response Rate</div>
+                        <div class="stat-value text-2xl text-success" x-text="`${responseRate}%`"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">Interviews</div>
+                        <div class="stat-value text-2xl text-info" x-text="interviewCount"></div>
+                    </div>
+                    <div class="stat bg-base-200 rounded-lg p-4">
+                        <div class="stat-title text-sm">This Week</div>
+                        <div class="stat-value text-2xl text-warning" x-text="appliedThisWeek"></div>
+                    </div>
+                </div>
+
+                <!-- Applications Table -->
+                <div class="overflow-x-auto bg-base-200 rounded-lg">
+                    <table class="table table-lg">
+                        <thead class="bg-base-300">
+                            <tr>
+                                <th class="min-w-80">Job & Company</th>
+                                <th class="min-w-32">Applied Date</th>
+                                <th class="min-w-32">Status</th>
+                                <th class="min-w-32">Response Time</th>
+                                <th class="w-20">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="app in filteredApplied" :key="app.id">
+                                <tr class="hover:bg-base-300/50">
+                                    <td class="py-4">
+                                        <div class="font-semibold text-lg mb-1" x-text="app.job_title"></div>
+                                        <div class="text-base-content/70 mb-1" x-text="app.company"></div>
+                                        <div class="text-sm text-base-content/60" x-text="app.job_location"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-medium" x-text="app.applied_date"></div>
+                                        <div class="text-sm text-base-content/60" x-text="app.applied_relative"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="badge badge-lg font-semibold" 
+                                             :class="{
+                                                 'badge-success': app.status === 'interview',
+                                                 'badge-warning': app.status === 'pending',
+                                                 'badge-error': app.status === 'rejected',
+                                                 'badge-info': app.status === 'replied'
+                                             }"
+                                             x-text="app.status.charAt(0).toUpperCase() + app.status.slice(1)">
+                                        </div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="font-medium" x-text="app.response_time || 'No response yet'"></div>
+                                    </td>
+                                    <td class="py-4">
+                                        <div class="dropdown dropdown-end">
+                                            <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-circle">
+                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path>
+                                                </svg>
+                                            </div>
+                                            <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box w-48 p-2 shadow-lg">
+                                                <li><a @click="viewApplication(app)" class="flex items-center gap-2">
+                                                    <span>👁️</span> View Details
+                                                </a></li>
+                                                <li><a @click="updateStatus(app)" class="flex items-center gap-2">
+                                                    <span>🔄</span> Update Status
+                                                </a></li>
+                                                <li><a @click="addNote(app)" class="flex items-center gap-2">
+                                                    <span>📝</span> Add Note
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div x-show="activeTab === 'logs'" class="space-y-6"  style="height:1100px !important; overflow-y: hidden;">
+                <!-- Log Controls -->
+                <div class="flex justify-between items-center p-6 bg-base-200 rounded-lg">
+                    <h3 class="text-xl font-semibold">System Logs</h3>
+                    <div class="flex gap-4">
+                        <select class="select select-bordered" x-model="logLevel">
+                            <option value="all">All Levels</option>
+                            <option value="error">Errors Only</option>
+                            <option value="warning">Warnings</option>
+                            <option value="info">Info</option>
+                            <option value="debug">Debug</option>
+                        </select>
+                        <button class="btn btn-outline btn-error" @click="clearLogs()">
+                            <span>🗑️</span> Clear Logs
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Terminal-style Log Display -->
+                <div class="bg-black text-green-400 p-6 rounded-lg h-96 overflow-y-auto font-mono text-sm leading-relaxed">
+                    <template x-for="log in filteredLogs" :key="log.id">
+                        <div class="mb-3 flex gap-4" 
+                             :class="{
+                                 'text-red-400': log.level === 'error',
+                                 'text-yellow-400': log.level === 'warning',
+                                 'text-blue-400': log.level === 'info',
+                                 'text-gray-400': log.level === 'debug'
+                             }">
+                            <span class="text-gray-500 text-xs w-20 flex-shrink-0" x-text="log.timestamp"></span>
+                            <span class="font-bold w-16 flex-shrink-0" x-text="`[${log.level.toUpperCase()}]`"></span>
+                            <span class="flex-1" x-text="log.message"></span>
+                        </div>
+                    </template>
+                    <div class="text-gray-500 text-xs mt-4" x-show="filteredLogs.length === 0">
+                        No logs to display...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div x-show="activeTab === 'analytics'" class="space-y-8" style="height:1100px !important; overflow-y: hidden;">
+                <h3 class="text-2xl font-bold mb-6">Analytics Dashboard</h3>
+                
+                <!-- KPI Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card bg-gradient-to-br from-primary to-primary-focus text-primary-content shadow-lg">
+                        <div class="card-body p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-3xl font-bold" x-text="analytics.totalJobs"></div>
+                                    <div class="text-primary-content/80">Jobs Scraped</div>
+                                    <div class="text-sm text-primary-content/60 mt-1" x-text="`+${analytics.jobsToday} today`"></div>
+                                </div>
+                                <div class="text-4xl opacity-50">🔍</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-gradient-to-br from-success to-success-focus text-success-content shadow-lg">
+                        <div class="card-body p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-3xl font-bold" x-text="analytics.totalApplications"></div>
+                                    <div class="text-success-content/80">Applications</div>
+                                    <div class="text-sm text-success-content/60 mt-1" x-text="`${analytics.successRate}% success`"></div>
+                                </div>
+                                <div class="text-4xl opacity-50">✅</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-gradient-to-br from-info to-info-focus text-info-content shadow-lg">
+                        <div class="card-body p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-2xl font-bold" x-text="analytics.avgSalary"></div>
+                                    <div class="text-info-content/80">Avg Salary (AUD)</div>
+                                    <div class="text-sm text-info-content/60 mt-1" x-text="analytics.salaryRange"></div>
+                                </div>
+                                <div class="text-4xl opacity-50">💰</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-gradient-to-br from-warning to-warning-focus text-warning-content shadow-lg">
+                        <div class="card-body p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-3xl font-bold" x-text="`${analytics.responseRate}%`"></div>
+                                    <div class="text-warning-content/80">Response Rate</div>
+                                    <div class="text-sm text-warning-content/60 mt-1" x-text="analytics.avgResponseTime"></div>
+                                </div>
+                                <div class="text-4xl opacity-50">📊</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card bg-base-100 shadow-lg">
+                        <div class="card-body p-8">
+                            <h4 class="card-title text-lg mb-6">Applications Over Time</h4>
+                            <div class="h-64 bg-base-200 rounded-lg flex items-center justify-center">
+                                <div class="text-center text-base-content/60">
+                                    <div class="text-6xl mb-4 opacity-30">📈</div>
+                                    <div class="text-lg font-medium">Timeline Chart</div>
+                                    <div class="text-sm">Chart integration needed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-base-100 shadow-lg">
+                        <div class="card-body p-8">
+                            <h4 class="card-title text-lg mb-6">Salary Distribution</h4>
+                            <div class="h-64 bg-base-200 rounded-lg flex items-center justify-center">
+                                <div class="text-center text-base-content/60">
+                                    <div class="text-6xl mb-4 opacity-30">💰</div>
+                                    <div class="text-lg font-medium">Salary Histogram</div>
+                                    <div class="text-sm">Chart integration needed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Top Companies Table -->
+                <div class="card bg-base-100 shadow-lg">
+                    <div class="card-body p-8">
+                        <h4 class="card-title text-lg mb-6">Top Companies</h4>
+                        <div class="overflow-x-auto">
+                            <table class="table table-lg">
+                                <thead class="bg-base-200">
+                                    <tr>
+                                        <th class="font-semibold">Company</th>
+                                        <th class="font-semibold">Jobs Posted</th>
+                                        <th class="font-semibold">Applied</th>
+                                        <th class="font-semibold">Response Rate</th>
+                                        <th class="font-semibold">Avg Salary</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="company in analytics.topCompanies" :key="company.name">
+                                        <tr class="hover:bg-base-200/50">
+                                            <td class="font-semibold text-lg" x-text="company.name"></td>
+                                            <td class="font-medium" x-text="company.jobs_count"></td>
+                                            <td class="font-medium" x-text="company.applied_count"></td>
+                                            <td>
+                                                <div class="badge badge-lg font-semibold" 
+                                                     :class="company.response_rate > 20 ? 'badge-success' : 'badge-warning'"
+                                                     x-text="`${company.response_rate}%`">
+                                                </div>
+                                            </td>
+                                            <td class="font-semibold text-success" x-text="company.avg_salary"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function jobTracker() {
+            return {
+                activeTab: 'jobs',
+                jobsSearch: '',
+                jobsFilter: 'all',
+                appliedFilter: 'all',
+                logLevel: 'all',
+                
+                // Mock data
+                jobs: [
+                    {
+                        id: 1,
+                        title: 'Senior Laravel Developer',
+                        company: 'TechCorp Australia',
+                        location: 'Melbourne, VIC',
+                        salary: '$95,000 - $120,000',
+                        posted_date: '2024-01-15',
+                        posted_relative: '2 days ago',
+                        match_score: 92,
+                        remote: true,
+                        urgent: false,
+                        applied: false,
+                        selected: false
+                    },
+                    {
+                        id: 2,
+                        title: 'Full Stack PHP Developer',
+                        company: 'StartupXYZ',
+                        location: 'Sydney, NSW',
+                        salary: '$80,000 - $100,000',
+                        posted_date: '2024-01-14',
+                        posted_relative: '3 days ago',
+                        match_score: 87,
+                        remote: false,
+                        urgent: true,
+                        applied: true,
+                        selected: false
+                    }
+                ],
+                
+                applied: [
+                    {
+                        id: 1,
+                        job_title: 'Laravel Developer',
+                        company: 'WebDev Co',
+                        job_location: 'Brisbane, QLD',
+                        applied_date: '2024-01-10',
+                        applied_relative: '1 week ago',
+                        status: 'pending',
+                        response_time: null
+                    }
+                ],
+                
+                logs: [
+                    {
+                        id: 1,
+                        timestamp: '12:34:56',
+                        level: 'info',
+                        message: 'Job scraper started successfully'
+                    },
+                                        {
+                        id: 2,
+                        timestamp: '12:35:02',
+                        level: 'debug',
+                        message: 'Filtered 120 jobs with keyword "Laravel"'
+                    },
+                    {
+                        id: 3,
+                        timestamp: '12:35:10',
+                        level: 'warning',
+                        message: 'Job posting missing salary field'
+                    },
+                    {
+                        id: 4,
+                        timestamp: '12:35:20',
+                        level: 'error',
+                        message: 'Failed to apply to job ID 42 due to network timeout'
+                    }
+                ],
+
+                analytics: {
+                    totalJobs: 256,
+                    jobsToday: 14,
+                    totalApplications: 88,
+                    successRate: 12,
+                    avgSalary: "$97,000",
+                    salaryRange: "$80k - $130k",
+                    responseRate: 34,
+                    avgResponseTime: "3.2 days",
+                    topCompanies: [
+                        {
+                            name: 'TechCorp Australia',
+                            jobs_count: 42,
+                            applied_count: 12,
+                            response_rate: 50,
+                            avg_salary: '$105,000'
+                        },
+                        {
+                            name: 'StartupXYZ',
+                            jobs_count: 31,
+                            applied_count: 10,
+                            response_rate: 18,
+                            avg_salary: '$95,000'
+                        }
+                    ]
+                },
+
+                // Computed
+                get filteredJobs() {
+                    return this.jobs
+                        .filter(j => this.jobsFilter === 'all' || 
+                                     (this.jobsFilter === 'today' && j.posted_relative.includes('day')) ||
+                                     (this.jobsFilter === 'week' && ['day', 'week'].some(k => j.posted_relative.includes(k))) ||
+                                     (this.jobsFilter === 'remote' && j.remote) ||
+                                     (this.jobsFilter === 'high_salary' && parseInt(j.salary.replace(/\D/g, '')) > 100000))
+                        .filter(j => j.title.toLowerCase().includes(this.jobsSearch.toLowerCase()) || 
+                                     j.company.toLowerCase().includes(this.jobsSearch.toLowerCase()));
+                },
+
+                get filteredApplied() {
+                    return this.appliedFilter === 'all' 
+                        ? this.applied 
+                        : this.applied.filter(a => a.status === this.appliedFilter);
+                },
+
+                get filteredLogs() {
+                    return this.logLevel === 'all' 
+                        ? this.logs 
+                        : this.logs.filter(log => log.level === this.logLevel);
+                },
+
+                get jobsToday() {
+                    return this.jobs.filter(j => j.posted_relative.includes('day')).length;
+                },
+
+                get avgSalary() {
+                    const salaries = this.jobs.map(j => parseInt(j.salary?.replace(/\D/g, '') || 0)).filter(Boolean);
+                    return salaries.length ? `$${Math.round(salaries.reduce((a, b) => a + b) / salaries.length).toLocaleString()}` : 'N/A';
+                },
+
+                get remoteJobs() {
+                    return this.jobs.filter(j => j.remote).length;
+                },
+
+                get selectedJobs() {
+                    return this.jobs.filter(j => j.selected);
+                },
+
+                get responseRate() {
+                    const responded = this.applied.filter(a => ['replied', 'interview'].includes(a.status)).length;
+                    return this.applied.length ? Math.round((responded / this.applied.length) * 100) : 0;
+                },
+
+                get interviewCount() {
+                    return this.applied.filter(a => a.status === 'interview').length;
+                },
+
+                get appliedThisWeek() {
+                    return this.applied.filter(a => a.applied_relative.includes('week') || a.applied_relative.includes('day')).length;
+                },
+
+                // Actions
+                viewJob(job) {
+                    alert(`Viewing job: ${job.title} at ${job.company}`);
+                },
+
+                applyToJob(job) {
+                    job.applied = true;
+                    this.logs.push({
+                        id: Date.now(),
+                        timestamp: new Date().toLocaleTimeString(),
+                        level: 'info',
+                        message: `Applied to ${job.title} at ${job.company}`
+                    });
+                },
+
+                blacklistJob(job) {
+                    this.jobs = this.jobs.filter(j => j.id !== job.id);
+                },
+
+                selectAllJobs(event) {
+                    const checked = event.target.checked;
+                    this.filteredJobs.forEach(j => j.selected = checked);
+                },
+
+                loadMoreJobs() {
+                    // Placeholder for pagination logic
+                    alert("More jobs loaded!");
+                },
+
+                bulkApply() {
+                    this.selectedJobs.forEach(job => {
+                        job.applied = true;
+                        job.selected = false;
+                        this.logs.push({
+                            id: Date.now() + Math.random(),
+                            timestamp: new Date().toLocaleTimeString(),
+                            level: 'info',
+                            message: `Bulk-applied to ${job.title} at ${job.company}`
+                        });
+                    });
+                },
+
+                bulkBlacklist() {
+                    const ids = this.selectedJobs.map(j => j.id);
+                    this.jobs = this.jobs.filter(j => !ids.includes(j.id));
+                },
+
+                exportData(tab) {
+                    alert(`Exporting ${tab} data...`);
+                },
+
+                clearData(tab) {
+                    if (tab === 'jobs') this.jobs = [];
+                    if (tab === 'applied') this.applied = [];
+                    if (tab === 'logs') this.logs = [];
+                },
+
+                refreshData() {
+                    alert("Data refreshed!");
+                },
+
+                viewApplication(app) {
+                    alert(`Viewing application for: ${app.job_title} at ${app.company}`);
+                },
+
+                updateStatus(app) {
+                    const next = ['pending', 'replied', 'interview', 'rejected'];
+                    const current = next.indexOf(app.status);
+                    app.status = next[(current + 1) % next.length];
+                },
+
+                addNote(app) {
+                    const note = prompt("Enter a note for this application:");
+                    if (note) {
+                        this.logs.push({
+                            id: Date.now(),
+                            timestamp: new Date().toLocaleTimeString(),
+                            level: 'info',
+                            message: `Note added for ${app.job_title}: ${note}`
+                        });
+                    }
+                },
+
+                clearLogs() {
+                    this.logs = [];
+                }
+            };
+        }
+    </script>
+</div>

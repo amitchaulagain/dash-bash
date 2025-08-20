@@ -1,0 +1,10 @@
+{
+  "name": "Modified Name 3",
+  "email": "modified3@example.com",
+  "preferences": [
+    "option1",
+    "option2",
+    "option3",
+    "option4"
+  ]
+}

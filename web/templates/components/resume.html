@@ -1,0 +1,101 @@
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="container mx-auto max-w-4xl px-4">
+        <!-- Auto-save indicator -->
+        <div class="mb-4 text-center">
+            <div id="save-status" class="badge badge-success opacity-0 transition-opacity">
+                ✓ Auto-saved
+            </div>
+        </div>
+        
+        <!-- Resume Container -->
+        <div class="bg-white shadow-2xl rounded-lg p-8 resume-container">
+            <!-- Header Section -->
+            <div class="text-center mb-4">
+                <h1 class="text-xl font-bold mb-3">
+                    <span class="editable-field text-center block" contenteditable="true" data-field="name" data-placeholder="FIRST LAST"></span>
+                </h1>
+                <div class="text-xs">
+                    <span class="editable-field" contenteditable="true" data-field="location" data-placeholder="New York, NY"></span>
+                    <span> | </span>
+                    <span>P: </span><span class="editable-field" contenteditable="true" data-field="phone" data-placeholder="+44 123456789"></span>
+                    <span> | </span>
+                    <span class="editable-field" contenteditable="true" data-field="email" data-placeholder="first.last@resumeworded.com"></span>
+                </div>
+            </div>
+
+            <!-- Education Section -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="section-header flex-1">Education</h2>
+                    <button class="btn btn-xs btn-primary add-btn ml-4" onclick="addEducation()">+ Add</button>
+                </div>
+                <div id="education-container">
+                    <!-- Education items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Work Experience Section -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="section-header flex-1">Work Experience</h2>
+                    <button class="btn btn-xs btn-primary add-btn ml-4" onclick="addWorkExperience()">+ Add</button>
+                </div>
+                <div id="work-experience-container">
+                    <!-- Work experience items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- University Projects Section -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="section-header flex-1">University Projects</h2>
+                    <button class="btn btn-xs btn-secondary add-btn ml-4" onclick="addProject()">+ Add</button>
+                </div>
+                <div id="projects-container">
+                    <!-- Project items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Activities Section -->
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="section-header flex-1">Activities</h2>
+                    <button class="btn btn-xs btn-info add-btn ml-4" onclick="addActivity()">+ Add</button>
+                </div>
+                <div id="activities-container">
+                    <!-- Activity items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Additional Section -->
+            <div class="mb-4">
+                <h2 class="section-header">Additional</h2>
+                <div class="space-y-1 text-xs">
+                    <div>
+                        <strong>Technical Skills:</strong> 
+                        <span class="editable-field" contenteditable="true" data-field="technical_skills" data-placeholder="Advanced in SQL, PHP, Javascript, HTML/CSS, Proficient in MATLAB, Python [enter keywords from job description, where relevant]"></span>
+                    </div>
+                    <div>
+                        <strong>Languages:</strong> 
+                        <span class="editable-field" contenteditable="true" data-field="languages" data-placeholder="Fluent in French, English; Conversational Proficiency in Italian, German"></span>
+                    </div>
+                    <div>
+                        <strong>Certifications & Training:</strong> 
+                        <span class="editable-field" contenteditable="true" data-field="certifications" data-placeholder="Online Course in Management (Coursera), Passed Resume Worded examinations"></span>
+                    </div>
+                    <div>
+                        <strong>Awards:</strong> 
+                        <span class="editable-field" contenteditable="true" data-field="awards" data-placeholder="RW's Top 30 Under 30 (2011); Won RW's nationwide case competition out of 500+ participants (2013)"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Button -->
+        <div class="text-center mt-6">
+            <button class="btn btn-lg btn-success" onclick="generateDocx()">
+                📄 Generate DOCX Resume
+            </button>
+        </div>
+    </div>
+</div>

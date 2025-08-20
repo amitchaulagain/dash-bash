@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seek Bot Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.0/dist/full.css" rel="stylesheet" type="text/css" />
+  <script type="module" src="/static/app.js"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <link rel="stylesheet" href="./static/style.css" />
+  <link rel="stylesheet" href="/static/resume.css" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+</head>
+
+<body class="bg-base-200 min-h-screen">
+  <div x-data="seekBot()" x-init="init()" class="container mx-auto p-4 max-w-7xl">
+    <!-- Bot Status -->
+    {% include 'components/bot_status.html' %}
+
+
+    <div class="space-y-4">
+      <!-- Flip Card Container -->
+      <div id="flip-container" class="perspective h-[500px] relative">
+        <div id="flipper" class="w-full h-full transition-transform duration-700 transform-style-preserve-3d">
+          <!-- Front Side (Config Form) -->
+          <div class="absolute inset-0 backface-hidden">
+            {% include 'components/config_form.html' %}
+          </div>
+
+          <!-- Back Side (Insights) -->
+          <div class="absolute inset-0 rotate-y-180 backface-hidden">
+            {% include 'components/insights.html' %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const flipper = document.getElementById('flipper');
+      const button = document.getElementById('flip-button');
+      let flipped = false;
+
+      button.addEventListener('click', function () {
+        flipped = !flipped;
+
+        if (flipped) {
+          flipper.classList.add('rotate-y-180');
+          button.innerText = '⚙️ Configurations';
+        } else {
+          flipper.classList.remove('rotate-y-180');
+          button.innerText = '🔍 Jobs Tracker';
+        }
+      });
+    });
+  </script>
+
+  <script src="/static/resume.js"></script>
+</body>
+
+</html>

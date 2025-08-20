@@ -1,0 +1,169 @@
+<!-- Job Preferences -->
+<div class="collapse collapse-open bg-base-200 mb-4">
+  <div class="collapse-title text-lg font-medium text-primary">
+    🎯 Job Preferences
+  </div>
+  <div class="collapse-content">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Keywords (comma separated)</span>
+          <span class="label-text-alt text-warning">Required</span>
+        </label>
+        <input
+          type="text"
+          class="input input-bordered"
+          x-model="keywordsText"
+          placeholder="python, backend, api, django"
+          required
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Locations (comma separated)</span>
+        </label>
+        <input
+          type="text"
+          class="input input-bordered"
+          x-model="locationsText"
+          placeholder="Sydney, Melbourne, Remote"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Minimum Salary (AUD)</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.job_preferences.salary_min"
+          placeholder="80000"
+          min="0"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Maximum Salary (AUD)</span>
+        </label>
+        <input
+          type="number"
+          class="input input-bordered"
+          x-model="config.job_preferences.salary_max"
+          placeholder="150000"
+          min="0"
+        />
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Job Types</span>
+        </label>
+        <select
+          class="select select-bordered"
+          x-model="config.job_preferences.job_types"
+        >
+          <option value="any">Any</option>
+          <option value="full-time">Full time</option>
+          <option value="part-time">Part time</option>
+          <option value="contract">Contract/Temp</option>
+          <option value="casual">Casual/Vacation</option>
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Experience Levels</span>
+        </label>
+        <select
+          class="select select-bordered"
+          x-model="config.job_preferences.experience_levels"
+        >
+          <option value="any">Any</option>
+          <option value="entry">Entry Level</option>
+          <option value="mid">Mid Level</option>
+          <option value="senior">Senior</option>
+          <option value="lead">Lead</option>
+          <option value="executive">Executive</option>
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Industries</span>
+        </label>
+        <select class="select select-bordered" x-model="industrySelection">
+          <option selected>Select an industry</option>
+          <option value="1_accounting">Accounting</option>
+          <option value="2_administration">
+            Administration & Office Support
+          </option>
+          <option value="3_advertising">Advertising, Arts & Media</option>
+          <option value="4_banking">Banking & Financial Services</option>
+          <option value="5_call">Call Centre & Customer Service</option>
+          <option value="6_ceo">CEO & General Management</option>
+          <option value="7_community">Community Services & Development</option>
+          <option value="8_construction">Construction</option>
+          <option value="9_consulting">Consulting & Strategy</option>
+          <option value="10_design">Design & Architecture</option>
+          <option value="11_education">Education & Training</option>
+          <option value="12_engineering">Engineering</option>
+          <option value="13_farming">Farming, Animals & Conservation</option>
+          <option value="14_government">Government & Defence</option>
+          <option value="15_healthcare">Healthcare & Medical</option>
+          <option value="16_hospitality">Hospitality & Tourism</option>
+          <option value="17_human">Human Resources & Recruitment</option>
+          <option value="18_information">
+            Information & Communication Technology
+          </option>
+          <option value="19_insurance">Insurance & Superannuation</option>
+          <option value="20_legal">Legal</option>
+          <option value="21_manufacturing">
+            Manufacturing, Transport & Logistics
+          </option>
+          <option value="22_marketing">Marketing & Communications</option>
+          <option value="23_mining">Mining, Resources & Energy</option>
+          <option value="24_real">Real Estate & Property</option>
+          <option value="25_retail">Retail & Consumer Products</option>
+          <option value="26_sales">Sales</option>
+          <option value="27_science">Science & Technology</option>
+          <option value="28_self_employment">Self Employment</option>
+          <option value="29_sport">Sport & Recreation</option>
+          <option value="30_trades">Trades & Services</option>
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Job Listed On</span>
+        </label>
+        <select class="select select-bordered" x-model="jobListedOn">
+          <option disabled selected>Select listing date range</option>
+          <option value="any">Any time</option>
+          <option value="today">Today</option>
+          <option value="last_3_days">Last 3 days</option>
+          <option value="last_7_days">Last 7 days</option>
+          <option value="last_14_days">Last 14 days</option>
+          <option value="last_30_days">Last 30 days</option>
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Remote Preference</span>
+        </label>
+        <select
+          class="select select-bordered"
+          x-model="config.job_preferences.remote_preference"
+        >
+          <option value="any">Any</option>
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="on-site">On-site</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

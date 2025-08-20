@@ -1,0 +1,24 @@
+<!-- Floating Control Panel -->
+<div class="" x-data="{ expanded: false }">
+    <div class="relative">
+
+        <!-- Main Start/Stop Button -->
+        <button class="btn shadow-xl"
+            :disabled="(status.running && !stoppingBot) ? false : (!status.running && !config.user.agreement_accepted)"
+            @click="status.running ? stopBot() : startBot()" :class="{
+                'btn-success': !status.running && !startingBot,
+                'btn-error': status.running && !stoppingBot,
+                'loading': startingBot || stoppingBot
+              }" :title="status.running ? 'Stop Bot' : 'Start Bot'">
+
+            <!-- Start State -->
+            <span x-show="!status.running && !startingBot && !stoppingBot" class="text-xl">START</span>
+            <!-- Stop State -->
+            <span x-show="status.running && !startingBot && !stoppingBot" class="text-xl">ST⏹️P</span>
+            <!-- Loading States -->
+            <span x-show="startingBot" class="loading loading-spinner loading-sm"></span>
+            <span x-show="stoppingBot" class="loading loading-spinner loading-sm"></span>
+
+        </button>
+    </div>
+</div>

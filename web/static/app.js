@@ -177,6 +177,21 @@ export function seekBot() {
       }
     },
 
+    // Start the bot with platform selection
+    async startBotWithPlatform() {
+      this.startingBot = true;
+      try {
+        const result = await api.postStart(this.selectedPlatform);
+        console.log(`🚀 Bot started for ${this.selectedPlatform}:`, result);
+        await this.refreshStatus();
+        this.showPlatformModal = false;
+      } catch (err) {
+        console.error('❌ Failed to start bot:', err);
+      } finally {
+        this.startingBot = false;
+      }
+    },
+
     // Stop the bot
     async stopBot() {
       this.stoppingBot = true;
@@ -186,6 +201,24 @@ export function seekBot() {
         await this.refreshStatus();
       } catch (err) {
         console.error('❌ Failed to stop bot:', err);
+      } finally {
+        this.stoppingBot = false;
+      }
+    },
+
+    // Force stop the bot (emergency)
+    async forceStopBot() {
+      if (!confirm('🚨 Force stop will kill all bot processes immediately. Continue?')) {
+        return;
+      }
+      
+      this.stoppingBot = true;
+      try {
+        const result = await api.postForceStop();
+        console.log('🚨 Bot force stopped:', result);
+        await this.refreshStatus();
+      } catch (err) {
+        console.error('❌ Failed to force stop bot:', err);
       } finally {
         this.stoppingBot = false;
       }

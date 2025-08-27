@@ -62,6 +62,7 @@ class StatusResponse(BaseModel):
     jobs_found: int = 0
     applications_sent: int = 0
     errors: int = 0
+    platform: str = "seek"
 
 
 class LogEntry(BaseModel):

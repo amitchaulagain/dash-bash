@@ -35,12 +35,20 @@ export function deleteData(dataType) {
   return fetchJSON(`/api/data?data_type=${encodeURIComponent(dataType)}`, { method: 'DELETE' });
 }
 
-export function postStart() {
-  return fetchJSON('/api/start', { method: 'POST' });
+export function postStart(platform = 'seek') {
+  return fetchJSON('/api/start', { 
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ platform })
+  });
 }
 
 export function postStop() {
   return fetchJSON('/api/stop', { method: 'POST' });
+}
+
+export function postForceStop() {
+  return fetchJSON('/api/force-stop', { method: 'POST' });
 }
 
 export function postApply(jobId) {

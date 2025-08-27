@@ -25,8 +25,13 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    app.mount("/static", StaticFiles(directory="web/static"), name="static")
-    templates = Jinja2Templates(directory="web/templates")
+    # Get the absolute path to the web directory
+    import os
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    web_dir = os.path.abspath(os.path.join(current_dir, "..", "web"))
+    
+    app.mount("/static", StaticFiles(directory=os.path.join(web_dir, "static")), name="static")
+    templates = Jinja2Templates(directory=os.path.join(web_dir, "templates"))
 
     app.include_router(api_router, prefix="/api")
 

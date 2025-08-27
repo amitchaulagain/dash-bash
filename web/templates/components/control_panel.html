@@ -1,11 +1,11 @@
 <!-- Floating Control Panel -->
-<div class="" x-data="{ expanded: false }">
+<div class="" x-data="{ expanded: false, showPlatformModal: false, selectedPlatform: 'seek' }">
     <div class="relative">
 
         <!-- Main Start/Stop Button -->
         <button class="btn shadow-xl"
             :disabled="(status.running && !stoppingBot) ? false : (!status.running && !config.user.agreement_accepted)"
-            @click="status.running ? stopBot() : startBot()" :class="{
+            @click="status.running ? stopBot() : showPlatformModal = true" :class="{
                 'btn-success': !status.running && !startingBot,
                 'btn-error': status.running && !stoppingBot,
                 'loading': startingBot || stoppingBot
@@ -20,5 +20,76 @@
             <span x-show="stoppingBot" class="loading loading-spinner loading-sm"></span>
 
         </button>
+
+        <!-- Force Stop Button (only show when bot is running) -->
+        <button x-show="status.running" 
+                class="btn btn-warning btn-sm ml-2 shadow-xl"
+                @click="forceStopBot()" 
+                :disabled="stoppingBot"
+                title="Force Stop (Emergency)">
+            <span class="text-sm">🚨 FORCE STOP</span>
+        </button>
+
+        <!-- Platform Selection Modal -->
+        <div x-show="showPlatformModal" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-base-100 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
+                <h3 class="text-lg font-bold mb-4">Select Job Platform</h3>
+                
+                <div class="space-y-3 mb-6">
+                    <label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-base-200 transition-colors">
+                        <input type="radio" name="platform" value="seek" x-model="selectedPlatform" class="radio radio-primary">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🔍</span>
+                            <div>
+                                <div class="font-semibold">Seek</div>
+                                <div class="text-sm opacity-70">Australian job board</div>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-base-200 transition-colors">
+                        <input type="radio" name="platform" value="linkedin" x-model="selectedPlatform" class="radio radio-primary">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">💼</span>
+                            <div>
+                                <div class="font-semibold">LinkedIn</div>
+                                <div class="text-sm opacity-70">Professional network</div>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-base-200 transition-colors">
+                        <input type="radio" name="platform" value="indeed" x-model="selectedPlatform" class="radio radio-primary">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">📋</span>
+                            <div>
+                                <div class="font-semibold">Indeed</div>
+                                <div class="text-sm opacity-70">Global job search</div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button @click="showPlatformModal = false" 
+                            class="btn btn-outline flex-1">
+                        Cancel
+                    </button>
+                    <button @click="startBotWithPlatform()" 
+                            class="btn btn-primary flex-1"
+                            :disabled="startingBot">
+                        <span x-show="!startingBot">Start Bot</span>
+                        <span x-show="startingBot" class="loading loading-spinner loading-sm"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

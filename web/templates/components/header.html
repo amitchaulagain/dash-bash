@@ -2,6 +2,7 @@
 <div class="navbar bg-base-100 rounded-box shadow-lg mb-6">
     <div class="flex-1">
       <h1 class="text-xl font-bold text-primary">⚡ Seek Bot Dashboard</h1>
+      <span x-show="status.running" class="badge badge-lg badge-outline ml-2" x-text="`Running on ${status.platform}`"></span>
     </div>
     <div class="flex-none gap-2">
       <div class="badge badge-lg" :class="status.running ? 'badge-success' : 'badge-neutral'">
